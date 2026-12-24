@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a102b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
+  <link rel="manifest" href="./manifest.json?v=1" />
+  <title>Let's Get Fruity – Juicy Merge</title>
+  <style>
+    :root {
+      --bg1: #1a102b;
+      --bg2: #0d0818;
+      --panel: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --gold: #ffbe0b;
+      --mint: #00f5d4;
+      --text: #ffffff;
+      --muted: #b8aed1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #2d1b4e 0%, var(--bg1) 50%, var(--bg2) 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      touch-action: none;
+    }
+
+    .wrap {
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .stat-val {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .next-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .canvas-box {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      background: rgba(12, 8, 22, 0.78);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 8, 22, 0.9);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay h2 {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--mint);
+    }
+
+    .overlay p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .primary-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 22px;
+      background: linear-gradient(135deg, var(--gold), #ff6b35);
+      color: #160d26;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud">
+      <img class="brand-icon" src="./icon.jpg" alt="Let's Get Fruity Icon" />
+      <div>
+        <div class="stat-lbl">Punkte</div>
+        <div class="stat-val" id="scoreEl">0</div>
+      </div>
+      <div>
+        <div class="stat-lbl">Rekord</div>
+        <div class="stat-val" id="bestEl" style="color:var(--mint);">0</div>
+      </div>
+      <div class="next-box">
+        <span class="stat-lbl">Nächste</span>
+        <span class="next-dot" id="nextBadge">🍒</span>
+      </div>
+      <button class="btn" id="soundBtn" type="button" title="Ton an/aus">🔊</button>
+      <button class="btn" id="resetBtn" type="button">Neu</button>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="gameCanvas"></canvas>
+      <div class="overlay" id="overOverlay">
+        <h2>Korb voll!</h2>
+        <p id="overText">Du hast 0 Punkte erreicht.</p>
+        <button class="primary-btn" id="playAgainBtn" type="button">Nochmal spielen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      const FRUITS = [
+        { name: "Kirsche",  r: 15, color: "#ff2a55", emoji: "🍒", pts: 10 },
+        { name: "Erdbeere", r: 20, color: "#ff5c77", emoji: "🍓", pts: 25 },
+        { name: "Traube",   r: 26, color: "#9b5de5", emoji: "🍇", pts: 50 },
+        { name: "Zitrone",  r: 32, color: "#ffd166", emoji: "🍋", pts: 90 },
+        { name: "Orange",   r: 39, color: "#ff7b00", emoji: "🍊", pts: 150 },
+        { name: "Apfel",    r: 46, color: "#ef233c", emoji: "🍎", pts: 240 },
+        { name: "Pfirsich", r: 54, color: "#ff9ebb", emoji: "🍑", pts: 360 },
+        { name: "Ananas",   r: 62, color: "#ffb703", emoji: "🍍", pts: 520 },
+        { name: "Melone",   r: 72, color: "#52b788", emoji: "🍉", pts: 800 }
+      ];
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("scoreEl");
+      const bestEl = document.getElementById("bestEl");
+      const nextBadge = document.getElementById("nextBadge");
+      const overOverlay = document.getElementById("overOverlay");
+      const overText = document.getElementById("overText");
+      const soundBtn = document.getElementById("soundBtn");
+
+      const mergeAudio = new Audio("./sh.mp3");
+      mergeAudio.preload = "auto";
+      let soundEnabled = localStorage.getItem("get_fruity_sound") !== "off";
+
+      function updateSoundBtn() {
+        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      }
+      updateSoundBtn();
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem("get_fruity_sound", soundEnabled ? "on" : "off");
+        updateSoundBtn();
+      });
+
+      function playMergeSound(tier) {
+        if (!soundEnabled) return;
+        try {
+          const clip = mergeAudio.cloneNode();
+          clip.volume = 0.65;
+          clip.playbackRate = Math.min(1.6, 0.92 + tier * 0.06);
+          clip.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      let W = 380;
+      let H = 560;
+      const dangerLineY = 92;
+
+      let fruits = [];
+      let particles = [];
+      let score = 0;
+      let best = Number(localStorage.getItem("juicy_merge_best") || 0);
+      let currentTier = 0;
+      let nextTier = 1;
+      let aimX = 190;
+      let dropCooldown = 0;
+      let gameOver = false;
+      let overflowTimer = 0;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.floor(rect.width);
+        H = Math.floor(rect.height);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        aimX = Math.max(30, Math.min(W - 30, aimX || W * 0.5));
+      }
+
+      function pickSpawnTier() {
+        return Math.floor(Math.random() * 4);
+      }
+
+      function updateNextBadge() {
+        const f = FRUITS[nextTier];
+        nextBadge.textContent = f.emoji;
+        nextBadge.style.background = f.color + "44";
+      }
+
+      function resetGame() {
+        fruits = [];
+        particles = [];
+        score = 0;
+        gameOver = false;
+        overflowTimer = 0;
+        dropCooldown = 0;
+        currentTier = pickSpawnTier();
+        nextTier = pickSpawnTier();
+        overOverlay.classList.remove("show");
+        scoreEl.textContent = "0";
+        bestEl.textContent = String(best);
+        updateNextBadge();
+      }
+
+      function spawnBurst(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+          const spd = 60 + Math.random() * 140;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            r: 3 + Math.random() * 3.5,
+            color,
+            life: 0.45
+          });
+        }
+      }
+
+      function dropFruit() {
+        if (gameOver || dropCooldown > 0) return;
+        const spec = FRUITS[currentTier];
+        const clampedX = Math.max(spec.r + 8, Math.min(W - spec.r - 8, aimX));
+        fruits.push({
+          tier: currentTier,
+          x: clampedX,
+          y: 48,
+          vx: 0,
+          vy: 40,
+          r: spec.r,
+          scale: 1.15,
+          merged: false
+        });
+        currentTier = nextTier;
+        nextTier = pickSpawnTier();
+        updateNextBadge();
+        dropCooldown = 0.35;
+      }
+
+      function updatePointer(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        aimX = clientX - rect.left;
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        updatePointer(e.clientX);
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        updatePointer(e.clientX);
+        dropFruit();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", resetGame);
+      document.getElementById("playAgainBtn").addEventListener("click", resetGame);
+
+      function stepPhysics(dt) {
+        if (dropCooldown > 0) dropCooldown = Math.max(0, dropCooldown - dt);
+
+        const gravity = 820;
+        const damping = 0.992;
+
+        for (let i = 0; i < fruits.length; i++) {
+          const f = fruits[i];
+          f.vy += gravity * dt;
+          f.vx *= damping;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.scale += (1 - f.scale) * Math.min(1, dt * 14);
+
+          if (f.x - f.r < 6) {
+            f.x = 6 + f.r;
+            f.vx = Math.abs(f.vx) * 0.35;
+          } else if (f.x + f.r > W - 6) {
+            f.x = W - 6 - f.r;
+            f.vx = -Math.abs(f.vx) * 0.35;
+          }
+
+          if (f.y + f.r > H - 6) {
+            f.y = H - 6 - f.r;
+            f.vy = -Math.abs(f.vy) * 0.25;
+            f.vx *= 0.85;
+          }
+        }
+
+        for (let iter = 0; iter < 4; iter++) {
+          for (let i = 0; i < fruits.length; i++) {
+            for (let j = i + 1; j < fruits.length; j++) {
+              const a = fruits[i];
+              const b = fruits[j];
+              if (!a || !b) continue;
+
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = a.r + b.r;
+
+              if (dist > 0.0001 && dist < minDist) {
+                if (iter === 0 && a.tier === b.tier && !a.merged && !b.merged && a.tier < FRUITS.length - 1) {
+                  a.merged = true;
+                  b.merged = true;
+
+                  const newTier = a.tier + 1;
+                  const newSpec = FRUITS[newTier];
+                  const mx = (a.x + b.x) * 0.5;
+                  const my = (a.y + b.y) * 0.5;
+
+                  fruits.splice(j, 1);
+                  fruits.splice(i, 1);
+                  i--;
+
+                  fruits.push({
+                    tier: newTier,
+                    x: mx,
+                    y: my,
+                    vx: 0,
+                    vy: -60,
+                    r: newSpec.r,
+                    scale: 1.32,
+                    merged: false
+                  });
+
+                  score += newSpec.pts;
+                  scoreEl.textContent = String(score);
+                  if (score > best) {
+                    best = score;
+                    bestEl.textContent = String(best);
+                    localStorage.setItem("juicy_merge_best", String(best));
+                  }
+
+                  spawnBurst(mx, my, newSpec.color, 14);
+                  playMergeSound(newTier);
+                  break;
+                }
+
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+                if (velAlongNormal < 0) {
+                  const impulse = -velAlongNormal * 0.45;
+                  a.vx -= nx * impulse;
+                  a.vy -= ny * impulse;
+                  b.vx += nx * impulse;
+                  b.vy += ny * impulse;
+                }
+              }
+            }
+          }
+        }
+
+        let anyAbove = false;
+        for (const f of fruits) {
+          if (f.y - f.r < dangerLineY && Math.abs(f.vy) < 90) {
+            anyAbove = true;
+            break;
+          }
+        }
+
+        if (anyAbove) {
+          overflowTimer += dt;
+          if (overflowTimer >= 1.4 && !gameOver) {
+            gameOver = true;
+            overText.textContent = `Du hast ${score} Punkte erreicht (Rekord: ${best}).`;
+            overOverlay.classList.add("show");
+          }
+        } else {
+          overflowTimer = Math.max(0, overflowTimer - dt * 2);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          p.vy += 380 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = overflowTimer > 0.2 ? "#ff2a55" : "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(10, dangerLineY);
+        ctx.lineTo(W - 10, dangerLineY);
+        ctx.stroke();
+        ctx.restore();
+
+        if (!gameOver) {
+          const curSpec = FRUITS[currentTier];
+          const px = Math.max(curSpec.r + 8, Math.min(W - curSpec.r - 8, aimX));
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(px, 48);
+          ctx.lineTo(px, H - 10);
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = curSpec.color;
+          ctx.beginPath();
+          ctx.arc(px, 48, curSpec.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = `${Math.round(curSpec.r * 1.15)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(curSpec.emoji, px, 49);
+          ctx.restore();
+        }
+
+        for (const f of fruits) {
+          const spec = FRUITS[f.tier];
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.scale(f.scale, f.scale);
+
+          const grad = ctx.createRadialGradient(-f.r * 0.25, -f.r * 0.25, f.r * 0.1, 0, 0, f.r);
+          grad.addColorStop(0, spec.color);
+          grad.addColorStop(1, "#180d29");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, f.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.font = `${Math.round(f.r * 1.15)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(spec.emoji, 0, 1);
+          ctx.restore();
+        }
+
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / 0.45);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.033, (now - last) / 1000);
+        last = now;
+        stepPhysics(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      resetGame();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
