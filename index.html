@@ -93,18 +93,21 @@
     }
 
     .mode-info-btn {
-      width: 28px;
-      height: 28px;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(255, 255, 255, 0.12);
-      color: #fff;
+      color: var(--accent);
       font-size: 13px;
       font-weight: 900;
       display: grid;
       place-items: center;
-      flex-shrink: 0;
       cursor: pointer;
+      z-index: 2;
     }
 
     .mode-info-btn:active {
@@ -374,10 +377,11 @@
     }
 
     .mode-card {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 15px;
+      padding: 15px 46px 15px 15px;
       border-radius: 20px;
       border: 2px solid var(--border);
       background: var(--panel);
@@ -421,13 +425,16 @@
     }
 
     .mode-badge {
-      padding: 4px 9px;
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: rgba(76, 201, 240, 0.22);
       color: #90e0ef;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
-      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     /* Optionen */
@@ -911,7 +918,7 @@
     </div>
 
     <div class="mode-list">
-      <button class="mode-card active" id="modeLevelBtn">
+      <div class="mode-card active" id="modeLevelBtn" role="button" tabindex="0">
         <span class="mode-icon">🎯</span>
         <div class="mode-info">
           <div class="mode-title">Level-Modus</div>
@@ -919,9 +926,9 @@
         </div>
         <button class="mode-info-btn" data-mode-info="level" type="button" aria-label="Info Level-Modus">?</button>
         <span class="mode-badge">Level <span id="menuLevelNum">1</span></span>
-      </button>
+      </div>
 
-      <button class="mode-card" id="modeClassicBtn">
+      <div class="mode-card" id="modeClassicBtn" role="button" tabindex="0">
         <span class="mode-icon">🌿</span>
         <div class="mode-info">
           <div class="mode-title">Entspannt</div>
@@ -929,18 +936,18 @@
         </div>
         <button class="mode-info-btn" data-mode-info="classic" type="button" aria-label="Info Entspannt">?</button>
         <span class="mode-badge">Endlos</span>
-      </button>
+      </div>
 
-      <button class="mode-card" id="modeDailyBtn">
+      <div class="mode-card" id="modeDailyBtn" role="button" tabindex="0">
         <span class="mode-icon">📅</span>
         <div class="mode-info">
           <div class="mode-title">Tages-Challenge</div>
           <div class="mode-sub">Heute für alle dieselbe Fruchtfolge.</div>
         </div>
         <button class="mode-info-btn" data-mode-info="daily" type="button" aria-label="Info Tages-Challenge">?</button>
-      </button>
+      </div>
 
-      <button class="mode-card" id="modeChaosBtn">
+      <div class="mode-card" id="modeChaosBtn" role="button" tabindex="0">
         <span class="mode-icon">🧊</span>
         <div class="mode-info">
           <div class="mode-title">Chaos-Modus</div>
@@ -948,7 +955,7 @@
         </div>
         <button class="mode-info-btn" data-mode-info="chaos" type="button" aria-label="Info Chaos-Modus">?</button>
         <span class="mode-badge">+25% 🪙</span>
-      </button>
+      </div>
     </div>
 
     <div style="margin-top: 10px;">
