@@ -1,4 +1,4 @@
-const CACHE_NAME = "juicy-merge-deluxe-v3";
+const CACHE_NAME = "juicy-merge-deluxe-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.png", "./sh.mp3"];
 
 self.addEventListener("install", (event) => {
